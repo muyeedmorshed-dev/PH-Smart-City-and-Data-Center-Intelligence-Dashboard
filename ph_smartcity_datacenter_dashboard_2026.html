@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Philippine Smart City & Data Center CEO Dashboard 2024–2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{--c1:#1A5FAB;--c2:#0A7E5A;--c3:#D97706;--c4:#9333EA;--c5:#DC2626;--c6:#0E7490;
+    --bg:#FFFFFF;--bg2:#F7F8FA;--bg3:#EFF6FF;--border:#E2E4E9;--text:#1A1A2E;--text2:#5C5F70;--radius:10px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5}
+  .wrap{max-width:1300px;margin:0 auto;padding:20px}
+
+  /* HEADER */
+  .hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:3px solid var(--c1);flex-wrap:wrap;gap:10px}
+  .hdr h1{font-size:21px;font-weight:700;color:var(--c1)}
+  .hdr p{font-size:11px;color:var(--text2);margin-top:3px}
+  .bdgs{display:flex;gap:6px;flex-wrap:wrap}
+  .bdg{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+  .b-bl{background:#DDEEFF;color:#0C3D7A}.b-gr{background:#D1FAE5;color:#065F46}
+  .b-am{background:#FEF3C7;color:#92400E}.b-pu{background:#EDE9FE;color:#4C1D95}
+  .b-cy{background:#CFFAFE;color:#164E63}.b-rd{background:#FEE2E2;color:#991B1B}
+  .src{display:inline-block;font-size:9px;padding:1px 5px;background:#EEF0F5;border:0.5px solid #CDD0D9;border-radius:3px;color:#666;margin-left:3px;vertical-align:middle}
+
+  /* TABS */
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{padding:8px 14px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px;font-weight:500;background:var(--bg);color:var(--text2);transition:all .15s}
+  .tab:hover{border-color:var(--c1);color:var(--c1)}
+  .tab.active{background:var(--c1);color:#fff;border-color:var(--c1)}
+
+  /* SECTIONS */
+  .sec{display:none}.sec.active{display:block}
+
+  /* KPI */
+  .kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px;margin-bottom:16px}
+  .kc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:11px 13px}
+  .kc.hl{border-left:3px solid var(--c1)}
+  .kl{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin-bottom:4px}
+  .kv{font-size:20px;font-weight:700;line-height:1.1}
+  .ks{font-size:10px;color:var(--text2);margin-top:3px}
+  .up{color:#059669}.dn{color:#DC2626}
+
+  /* GRIDS */
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;margin-bottom:13px}
+  .g13{display:grid;grid-template-columns:1.5fr 1fr;gap:13px;margin-bottom:13px}
+  .cd{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px}
+  .ct{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text2);margin-bottom:9px}
+  .cw{position:relative;width:100%}
+  .lg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:7px;font-size:11px;color:var(--text2)}
+  .ld{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:3px;vertical-align:middle}
+  .note{font-size:10.5px;color:var(--text2);margin-top:7px;line-height:1.55}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;padding:7px 9px;background:var(--bg2);border-bottom:1.5px solid var(--border);font-weight:600;font-size:10.5px;color:var(--text2);text-transform:uppercase;letter-spacing:.03em}
+  td{padding:6px 9px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#FAFBFC}
+
+  .alert{background:#EFF6FF;border-left:3px solid var(--c1);padding:10px 13px;border-radius:0 8px 8px 0;margin-bottom:13px;font-size:12px;line-height:1.6}
+  .alert-am{background:#FFFBEB;border-color:var(--c3)}
+  .alert-gr{background:#ECFDF5;border-color:var(--c2)}
+  .alert-rd{background:#FEF2F2;border-color:var(--c5)}
+  h3{font-size:14px;font-weight:600;margin-bottom:11px}
+  hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+
+  /* PROGRESS BAR */
+  .prog{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:4px}
+  .prog-fill{height:100%;border-radius:4px}
+
+  /* CITY STATUS TABLE COLORS */
+  .st-live{background:#D1FAE5;color:#065F46;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600}
+  .st-wip{background:#FEF3C7;color:#92400E;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600}
+  .st-plan{background:#DDEEFF;color:#0C3D7A;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600}
+  .st-lag{background:#FEE2E2;color:#991B1B;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600}
+
+  @media(max-width:700px){.g2,.g3,.g13{grid-template-columns:1fr}.kv{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div>
+    <h1>🇵🇭 Philippine Smart City &amp; Data Center Intelligence Dashboard</h1>
+    <p>CEO Onboarding Brief · Verified Sourced Data · 2020–2026 YTD · LGU Digital Spending · Smart City Programs · Data Center Market</p>
+  </div>
+  <div class="bdgs">
+    <span class="bdg b-bl">Smart City IoT Market: USD 572M by 2029</span>
+    <span class="bdg b-gr">Data Center: USD 735M (2025) → USD 2.48B (2031)</span>
+    <span class="bdg b-am">DICT Budget 2026: PHP 18.9B ($325M)</span>
+    <span class="bdg b-pu">80 Cities → Smart by 2028</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="sw('overview',this)">🌆 Smart City Overview</div>
+  <div class="tab" onclick="sw('lgu',this)">🏛 LGU Programs</div>
+  <div class="tab" onclick="sw('sectors',this)">🚦 Sector Deep Dive</div>
+  <div class="tab" onclick="sw('dc',this)">🖥 Data Centers</div>
+  <div class="tab" onclick="sw('players',this)">🏢 Key Players</div>
+  <div class="tab" onclick="sw('policy',this)">⚖️ Policy &amp; Funding</div>
+</div>
+
+<!-- ═══════ SMART CITY OVERVIEW ═══════ -->
+<div class="sec active" id="s-overview">
+  <div class="kg">
+    <div class="kc hl"><div class="kl">Smart City IoT Market 2025</div><div class="kv">USD 187M</div><div class="ks"><span class="up">▲ CAGR 21.2%</span> to USD 572M (2029) <span class="src">Statista</span></div></div>
+    <div class="kc hl"><div class="kl">Digital Infra Market 2025</div><div class="kv">USD 85.3B</div><div class="ks">→ USD 168.9B by 2032 · CAGR 10.3% <span class="src">MobForesights</span></div></div>
+    <div class="kc hl"><div class="kl">DICT Budget 2026</div><div class="kv">PHP 18.9B</div><div class="ks"><span class="up">▲ 52% YoY</span> from PHP 12.4B (2025) <span class="src">Rappler/DICT</span></div></div>
+    <div class="kc"><div class="kl">LGUs with Smart Projects</div><div class="kv">61%</div><div class="ks">Of 115 urban LGUs <span class="src">DILG-World Bank</span></div></div>
+    <div class="kc"><div class="kl">LGUs Planning Smart</div><div class="kv">70%</div><div class="ks">Of 115 urban LGUs <span class="src">DILG-World Bank</span></div></div>
+    <div class="kc"><div class="kl">Nat'l Infra Spend 2024</div><div class="kv">PHP 1.3T</div><div class="ks"><span class="up">▲ +10% YoY</span> <span class="src">DBM/Statista</span></div></div>
+    <div class="kc"><div class="kl">Digital Economy 2023</div><div class="kv">USD 35.4B</div><div class="ks">8.4% of GDP → USD 150B by 2030 <span class="src">World Bank</span></div></div>
+    <div class="kc"><div class="kl">Cities Target (Smart by 2028)</div><div class="kv">80</div><div class="ks">Govt. DICT / DILG DRIVEN program</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="cd">
+      <div class="ct">National Digital / Smart City Budget Trend PHP B <span class="src">DBM · DICT annual submissions</span></div>
+      <div class="lg"><span><span class="ld" style="background:#1A5FAB"></span>DICT Total Budget PHP B</span><span><span class="ld" style="background:#0A7E5A"></span>ICT Digitalization Budget PHP B (whole of govt)</span></div>
+      <div class="cw" style="height:195px"><canvas id="c_dictBudget"></canvas></div>
+      <p class="note">DICT budget grew from ~PHP 8B (2023) → PHP 12.4B (2025) → PHP 18.9B proposed (2026). Whole-of-government ICT/digitalization budget: PHP 32.5B (2024) reflecting 61% jump from 2023.</p>
+    </div>
+    <div class="cd">
+      <div class="ct">Smart City IoT Market Revenue Philippines USD M <span class="src">Statista Market Outlook 2024–2029</span></div>
+      <div class="lg"><span><span class="ld" style="background:#9333EA"></span>Smart City IoT Revenue USD M</span></div>
+      <div class="cw" style="height:195px"><canvas id="c_smartMkt"></canvas></div>
+      <p class="note">Philippines smart city market growing at 21.2% CAGR (2024-2029). Segment focus: transportation infra and public safety are the highest-revenue verticals per Statista.</p>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="cd">
+      <div class="ct">Smart City Sector Priority Ranking <span class="src">DILG-World Bank survey 2024</span></div>
+      <div id="bar_sector" style="font-size:12px"></div>
+      <p class="note">DILG surveyed 115 urban LGUs on 12 smart city sectors. Governance/e-services ranked top, followed by safety, transport, environment.</p>
+    </div>
+    <div class="cd">
+      <div class="ct">LGU Smart City Readiness Status (2024) <span class="src">DILG-World Bank 2024</span></div>
+      <div class="lg">
+        <span><span class="ld" style="background:#0A7E5A"></span>Projects in operation 61%</span>
+        <span><span class="ld" style="background:#D97706"></span>Planning stage 9%</span>
+        <span><span class="ld" style="background:#1A5FAB"></span>Has dev. policy 56%</span>
+        <span><span class="ld" style="background:#DC2626"></span>No initiative 30%</span>
+      </div>
+      <div class="cw" style="height:155px"><canvas id="c_lguReady"></canvas></div>
+    </div>
+    <div class="cd">
+      <div class="ct">Top LGU Revenue Cities (infra capacity) <span class="src">US Dept of Commerce / trade.gov</span></div>
+      <table>
+        <tr><th>City</th><th>Annual Rev (USD M)</th><th>Smart Capacity</th></tr>
+        <tr><td>Quezon City</td><td>$323M</td><td><span class="st-live">Active Leader</span></td></tr>
+        <tr><td>Makati</td><td>$280M</td><td><span class="st-live">Active Leader</span></td></tr>
+        <tr><td>Pasig</td><td>$197M</td><td><span class="st-live">Active</span></td></tr>
+        <tr><td>Manila City</td><td>$209M</td><td><span class="st-wip">Upgrading</span></td></tr>
+        <tr><td>Cebu City</td><td>~$150M</td><td><span class="st-wip">In Progress</span></td></tr>
+        <tr><td>Davao City</td><td>~$120M</td><td><span class="st-wip">In Progress</span></td></tr>
+      </table>
+      <p class="note">Revenue figures from 2018 US DoC baseline. These cities represent primary procurement targets for smart city vendors.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ LGU PROGRAMS ═══════ -->
+<div class="sec" id="s-lgu">
+  <h3>City-by-City Smart City Programs — Verified Status 2024–2026</h3>
+  <table style="margin-bottom:14px">
+    <tr><th>City / LGU</th><th>Key Smart Programs</th><th>Technology Deployed</th><th>Budget / Spend</th><th>Status</th><th>Partners / Vendors</th></tr>
+    <tr>
+      <td><strong>Quezon City</strong></td>
+      <td>Smart traffic mgmt; disaster preparedness; mobile gov app; citizen engagement platform; e-permits</td>
+      <td>Real-time traffic sensors; CCTV network; weather monitoring; digital service portals; IoT sensors</td>
+      <td>~PHP 1.5B+ ICT allotment (2024)</td>
+      <td><span class="st-live">Most advanced LGU</span></td>
+      <td>Huawei, NTT, PLDT Enterprise</td>
+    </tr>
+    <tr>
+      <td><strong>Makati City</strong></td>
+      <td>"Makati Smart City" program: air quality monitoring, water/health data analytics, CCTV surveillance; e-governance</td>
+      <td>IoT air quality sensors; data analytics platform; CCTV; smart street lights</td>
+      <td>~PHP 280M annual (2018 base)</td>
+      <td><span class="st-live">Benchmark LGU</span></td>
+      <td>Iveda AI, Globe Business, Huawei</td>
+    </tr>
+    <tr>
+      <td><strong>Pasig City</strong></td>
+      <td>Smart traffic; e-government portals; solid waste management; flood monitoring</td>
+      <td>Smart traffic lights; online permits; flood sensors (Pasig River)</td>
+      <td>~PHP 197M annual base</td>
+      <td><span class="st-live">Active</span></td>
+      <td>PLDT Enterprise, local IT firms</td>
+    </tr>
+    <tr>
+      <td><strong>Manila City</strong></td>
+      <td>Command Center Upgrade (ASEAN Smart City Network project); e-government services; CCTV expansion</td>
+      <td>Integrated command center; CCTV; e-govt portals; emergency response</td>
+      <td>~PHP 1B ASCN project (national)</td>
+      <td><span class="st-wip">Upgrading (ASCN)</span></td>
+      <td>DILG, Huawei, Ericsson</td>
+    </tr>
+    <tr>
+      <td><strong>Cebu City</strong></td>
+      <td>BRT system (ASCN project); Digital Traffic System (85 intersections); sensor + LPR cameras</td>
+      <td>18/85 intersections installed (LPR, speed dome cameras, vehicle detection sensors); BRT pilot</td>
+      <td>PHP 500M traffic modernization request <span class="src">SunStar 2019→ implemented phased</span></td>
+      <td><span class="st-wip">Phase 2 of traffic (ongoing)</span></td>
+      <td>AECOM, CTIS, DILG ASCN</td>
+    </tr>
+    <tr>
+      <td><strong>Davao City</strong></td>
+      <td>Converged Command and Control Center (5-phase); intelligent transport; CCTV expansion; eBus system; fiber optic underground installation</td>
+      <td>Integrated command center (Phase 2); underground fiber; CCTVs; eBus design 30% (2021); HPBS 70%</td>
+      <td>~PHP 800M–1B (multi-phase 2021-2026)</td>
+      <td><span class="st-wip">Phase 2 of 5 (ongoing)</span></td>
+      <td>DILG ASCN, Huawei, Globe</td>
+    </tr>
+    <tr>
+      <td><strong>BGC (Taguig)</strong></td>
+      <td>Full smart district: fiber everywhere, smart parking, smart lighting, building automation; Ayala-led private smart city</td>
+      <td>Smart street lights; fiber backbone; parking sensors; AI building systems</td>
+      <td>Private Ayala/ALVEO investment; ~USD 100M+ overall dev</td>
+      <td><span class="st-live">Most complete "smart district"</span></td>
+      <td>Ayala, Globe, PLDT, Cisco</td>
+    </tr>
+    <tr>
+      <td><strong>Clark / New Clark City</strong></td>
+      <td>Purpose-built smart city; smart grid; fiber backbone; IOT infrastructure; flood-resilient design</td>
+      <td>Purpose-built connectivity; 300MW DC campus (Endec/Narra, 2024); PEZA zone</td>
+      <td>USD 2B+ total New Clark City development</td>
+      <td><span class="st-wip">Phase 1 underway</span></td>
+      <td>Bases Conversion Dev. Auth., Endec, SpaceDC</td>
+    </tr>
+    <tr>
+      <td><strong>Iloilo City</strong></td>
+      <td>Smart city CCTV rollout; Iveda AI safe city; public safety surveillance</td>
+      <td>IvedaAI CCTV + video analytics; smart poles</td>
+      <td>Part of Iveda PHP ~280M JV target (2024)</td>
+      <td><span class="st-plan">Rolling out 2024–25</span></td>
+      <td>Iveda Philippines JV</td>
+    </tr>
+    <tr>
+      <td><strong>Bacolod City</strong></td>
+      <td>IvedaAI Safe City; CCTV surveillance; command center</td>
+      <td>AI video surveillance; license plate recognition</td>
+      <td>Part of Iveda JV target 2024</td>
+      <td><span class="st-plan">Rolling out 2024–25</span></td>
+      <td>Iveda Philippines JV</td>
+    </tr>
+    <tr>
+      <td><strong>Muntinlupa / Caloocan / Las Piñas</strong></td>
+      <td>Emerging smart programs; e-permits; basic CCTV; iFG.CC smart city engagement</td>
+      <td>Partial CCTV; e-permit portals</td>
+      <td>Limited LGU budget PHP 50-200M range</td>
+      <td><span class="st-plan">Early stage</span></td>
+      <td>Various local IT firms</td>
+    </tr>
+  </table>
+
+  <div class="alert alert-am">
+    <strong>⚠️ LGU Funding Reality Check:</strong> PIDS (2025) study confirms most LGUs face <strong>insufficient ICT funding, data interoperability gaps, and weak sustainability of smart city projects</strong>. 30% of urban LGUs have no smart city initiative. Funding dependency on national grants (DILG, DICT, World Bank) vs. own-source revenue is the structural constraint. The richest LGUs (Quezon City, Makati) are self-funding; the rest are project-by-project, donor-dependent.
+  </div>
+</div>
+
+<!-- ═══════ SECTOR DEEP DIVE ═══════ -->
+<div class="sec" id="s-sectors">
+  <div class="g2">
+    <div class="cd">
+      <div class="ct">🚦 Traffic Management & Transport Tech <span class="src">DILG ASCN · LGU disclosures 2021–2025</span></div>
+      <table>
+        <tr><th>City</th><th>System</th><th>Scale</th><th>Cost / Status</th></tr>
+        <tr><td>Cebu City</td><td>Digital Traffic System; LPR cameras; speed domes; vehicle detection sensors</td><td>18/85 intersections installed (Phase 1)</td><td>PHP 500M for full 85-intersection system <span class="st-wip">Phase 2</span></td></tr>
+        <tr><td>Davao City</td><td>Intelligent Transport &amp; Traffic System (ITTSS); Converged Command Center</td><td>City-wide Phase 2/5</td><td>~PHP 800M+ program <span class="st-wip">Ongoing</span></td></tr>
+        <tr><td>Quezon City</td><td>Smart traffic signal optimization; real-time monitoring</td><td>Key corridors</td><td>Part of PHP 1.5B+ ICT <span class="st-live">Live</span></td></tr>
+        <tr><td>Manila (EDSA/MMDA)</td><td>MMDA Unified Traffic Management; CCTV network upgrade</td><td>Metro-wide</td><td>PHP 450M MMDA budget (2025) <span class="st-wip">Upgrading</span></td></tr>
+        <tr><td>BGC/Taguig</td><td>Smart parking; adaptive traffic signals; autonomous vehicle ready lanes</td><td>District-wide</td><td>Private Ayala investment <span class="st-live">Operational</span></td></tr>
+        <tr><td>Cebu City (BRT)</td><td>Bus Rapid Transit System (ASCN project)</td><td>Main corridors</td><td>ODA-funded (JICA component) <span class="st-wip">Ongoing</span></td></tr>
+      </table>
+      <p class="note">Metro Manila traffic congestion costs ~PHP 3.5B per day in productivity losses (JICA estimate). Smart traffic = highest ROI category for LGU ICT spend.</p>
+    </div>
+    <div class="cd">
+      <div class="ct">🌀 Weather Monitoring & Disaster Early Warning <span class="src">PAGASA · DOST · PHIVOLCS · Rappler 2025</span></div>
+      <table>
+        <tr><th>System / Agency</th><th>Coverage / Scale</th><th>Budget / Funding</th><th>Status</th></tr>
+        <tr><td>PAGASA Weather &amp; Climate Forecasting Program</td><td>National; 2,000+ hydromet stations (many degraded)</td><td>PHP 1.1B (2026 budget, +24% YoY) <span class="src">BusinessMirror</span></td><td><span class="st-wip">Modernizing</span></td></tr>
+        <tr><td>PHIVOLCS Hazard Monitoring</td><td>Volcanic/seismic national network</td><td>PHP 518M (2026) <span class="src">BusinessMirror</span></td><td><span class="st-live">Operational</span></td></tr>
+        <tr><td>Multi-Hazard Impact-Based EWS (IBFPh) — GCF</td><td>National multi-hazard system</td><td>USD 22M (USD 10M GCF grant + USD 12M PAGASA co-finance) <span class="src">PAGASA 2023</span></td><td><span class="st-wip">Implementing 2023–2026</span></td></tr>
+        <tr><td>Cagayan de Oro River Basin Flood Warning</td><td>Mindanao; telemetered rainfall + water level + X-Band radar</td><td>930M yen (~PHP 362M) JICA grant <span class="src">Rappler Apr'25</span></td><td><span class="st-live">Inaugurated Apr 2025</span></td></tr>
+        <tr><td>Davao Oriental Synoptic Stations</td><td>Provincial; multiple sites proposed</td><td>PHP 20-25M per station <span class="src">SunStar 2026</span></td><td><span class="st-plan">RDRRMC approved 2025</span></td></tr>
+        <tr><td>246 hydromet station network</td><td>National backbone</td><td>PHP 360M system (unfunded maintenance since 2022) <span class="src">Rappler Jan'25</span></td><td><span class="st-lag">⚠️ Degraded — COA flagged</span></td></tr>
+      </table>
+      <p class="note">COA 2023 report: PAGASA cannot maintain its PHP 360M flood forecasting network due to budget cuts — 246 hydromet stations degraded; 96 inaccessible. Critical gap despite PH being #1 climate disaster-risk nation (2024 World Risk Index).</p>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="cd">
+      <div class="ct">📹 Public Safety, CCTV & Surveillance <span class="src">DILG · LGU disclosures · Iveda 2024</span></div>
+      <table>
+        <tr><th>Initiative</th><th>Scale / Scope</th><th>Value</th><th>Status</th></tr>
+        <tr><td>Iveda Philippines JV — Safe City AI</td><td>100 LGUs; Cebu, Bacolod, Iloilo, Davao; AI video analytics + LPR</td><td>USD 5M target (2024) <span class="src">BusinessWire Feb'24</span></td><td><span class="st-wip">Rolling out 2024–25</span></td></tr>
+        <tr><td>Manila Command Center Upgrade</td><td>City-wide CCTV + emergency response integration (ASCN)</td><td>Part of PHP 1B ASCN national program</td><td><span class="st-wip">Phase 2</span></td></tr>
+        <tr><td>Davao Converged Command Center</td><td>5-phase; CCTVs + fiber + underground cables</td><td>~PHP 400-500M Phase 1-2</td><td><span class="st-wip">Phase 2/5</span></td></tr>
+        <tr><td>Quezon City CCTV network</td><td>2,000+ cameras across city; integrated command center</td><td>PHP 300M+ over 5 years</td><td><span class="st-live">Operational</span></td></tr>
+        <tr><td>BGC Safe City (Taguig)</td><td>Private smart district CCTV + AI; 24/7 monitoring</td><td>Private Ayala/Globe investment</td><td><span class="st-live">Fully operational</span></td></tr>
+      </table>
+      <p class="note">Surveillance/CCTV is the most common LGU smart city entry point. Most cities start with CCTV + command center before moving to traffic or environmental IoT.</p>
+    </div>
+    <div class="cd">
+      <div class="ct">🌱 Environment, Waste &amp; Energy Smart Systems</div>
+      <table>
+        <tr><th>City / System</th><th>Technology</th><th>Budget</th><th>Status</th></tr>
+        <tr><td>Makati — Air quality monitoring</td><td>IoT air quality sensors; data analytics; health data integration</td><td>Part of Makati Smart City PHP 280M annual</td><td><span class="st-live">Operational</span></td></tr>
+        <tr><td>Cebu — Smart waste management</td><td>Mobile apps for waste collection optimization; IoT bin sensors</td><td>PHP 50-100M est.</td><td><span class="st-live">Operational</span></td></tr>
+        <tr><td>Smart Street Lights (nationwide)</td><td>LED + IoT-enabled; remote monitoring; adaptive dimming</td><td>Market PHP 6.9B (2025) → PHP 14.8B (2031) <span class="src">MobForesights</span></td><td><span class="st-wip">Accelerating 2025–26</span></td></tr>
+        <tr><td>BGC — Smart grid + energy mgmt</td><td>Building automation; EV charging infra; smart metering</td><td>Private Ayala / Meralco investment</td><td><span class="st-live">Operational</span></td></tr>
+        <tr><td>New Clark City — Green smart grid</td><td>Purpose-built smart grid; renewable energy; green data center zone</td><td>Part of USD 2B+ NCC development</td><td><span class="st-plan">Phase 1 ongoing</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="cd">
+    <div class="ct">📊 Smart City Sector Priority Matrix — DILG Survey of 115 Urban LGUs (2024) <span class="src">World Bank / DILG Landscape Report 2024</span></div>
+    <div class="lg">
+      <span><span class="ld" style="background:#1A5FAB"></span>% of LGUs with active project</span>
+      <span><span class="ld" style="background:#D97706"></span>% planning</span>
+    </div>
+    <div class="cw" style="height:220px"><canvas id="c_sectors"></canvas></div>
+    <p class="note">Governance &amp; e-services is the most common smart city entry point (75%+ LGUs). Safety &amp; security second. Smart transport third. Environment/climate monitoring lowest penetration — despite being most needed given typhoon risk.</p>
+  </div>
+</div>
+
+<!-- ═══════ DATA CENTERS ═══════ -->
+<div class="sec" id="s-dc">
+  <div class="kg">
+    <div class="kc hl"><div class="kl">Market Size 2024</div><div class="kv">USD 633M</div><div class="ks"><span class="src">Research & Markets</span></div></div>
+    <div class="kc hl"><div class="kl">Market Size 2025</div><div class="kv">USD 735M</div><div class="ks">CAGR 22.5% → USD 2.48B (2031) <span class="src">Arizton</span></div></div>
+    <div class="kc hl"><div class="kl">Installed Capacity 2025</div><div class="kv">560 MW</div><div class="ks">→ 1.3 GW by 2030 <span class="src">Mordor Intel</span></div></div>
+    <div class="kc"><div class="kl">Under Construction by 2029</div><div class="kv">954 MW</div><div class="ks">IT load capacity <span class="src">Mordor</span></div></div>
+    <div class="kc"><div class="kl">Operational Colo DCs</div><div class="kv">28</div><div class="ks">Mostly Tier III; Manila = 20 <span class="src">Arizton Jan'26</span></div></div>
+    <div class="kc"><div class="kl">Build Cost / MW</div><div class="kv">$6.5-7.5M</div><div class="ks">vs Singapore $12M+ — cost advantage <span class="src">Arizton</span></div></div>
+    <div class="kc"><div class="kl">Colocation Revenue 2025</div><div class="kv">USD 392M</div><div class="ks">→ USD 1.16B by 2030 <span class="src">Mordor</span></div></div>
+    <div class="kc"><div class="kl">Market CAGR 2025–2035</div><div class="kv">21.1%</div><div class="ks"><span class="src">MRFR 2026</span></div></div>
+  </div>
+
+  <div class="g2">
+    <div class="cd">
+      <div class="ct">Data Center Market Size & Capacity Growth <span class="src">Research & Markets · Mordor · Arizton 2024–2031</span></div>
+      <div class="lg">
+        <span><span class="ld" style="background:#1A5FAB"></span>Market value USD M</span>
+        <span><span class="ld" style="background:#0A7E5A"></span>Installed capacity MW</span>
+      </div>
+      <div class="cw" style="height:200px"><canvas id="c_dcMarket"></canvas></div>
+      <p class="note">Market valued at USD 633M in 2024 rising to USD 735M in 2025. Capacity from 560 MW (2025) to 1,300 MW (2030). Construction market projected USD 2.18B in 2025 → USD 5.01B by 2031 at 14.85% CAGR.</p>
+    </div>
+    <div class="cd">
+      <div class="ct">Data Center Geographic Distribution (2025) <span class="src">Credence Research · Mordor</span></div>
+      <div class="lg">
+        <span><span class="ld" style="background:#1A5FAB"></span>Metro Manila 65%</span>
+        <span><span class="ld" style="background:#0A7E5A"></span>Clark/Central Luzon 18%</span>
+        <span><span class="ld" style="background:#D97706"></span>Cebu/Visayas 10%</span>
+        <span><span class="ld" style="background:#9333EA"></span>Others 7%</span>
+      </div>
+      <div class="cw" style="height:200px"><canvas id="c_dcGeo"></canvas></div>
+      <p class="note">Metro Manila dominates at 65% of installed capacity. Land scarcity + power constraints pushing operators to Clark/Bamban (Tarlac), Biñan/Santa Rosa (Laguna), and Cebu. Bamban notable CAGR per MRFR.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-gr">
+    <strong>🌏 Why Philippines DC market is accelerating:</strong> Build cost USD 6.5–7.5M/MW vs Singapore USD 12M+ = 40-50% cost advantage. Equinix entered via USD 180M acquisition of 3 TIM facilities (2024–2025). Alibaba Cloud opened 2nd availability zone (Jul 2025). DICT National Cloud-First Policy Circular (Aug 2024) mandating agencies use certified colos. National Government Data Center (NGDC) = USD 242M commitment. New Clark City = 300 MW campus (Endec/Narra, Jul 2024). Power is the constraint: grid had 14 yellow alerts + 3 red alerts in 2024 dry season.</div>
+
+  <h3>Key Data Center Projects Pipeline 2024–2026 <span class="src">Mordor · Arizton · MRFR · BlueWeave 2024-2026</span></h3>
+  <table style="margin-bottom:14px">
+    <tr><th>Project / Operator</th><th>Location</th><th>Capacity</th><th>Investment</th><th>Timeline</th><th>Status</th></tr>
+    <tr><td><strong>VITRO Sta. Rosa (ePLDT)</strong></td><td>Santa Rosa, Laguna (South Luzon)</td><td>50 MW (Phase 1) + 100 MW new AI-ready (Dec'24 announced)</td><td>PHP 12B expansion Mar'25</td><td>Phase 1: Jul 2024 live; Phase 2: 2026</td><td><span class="st-live">Phase 1 Operational; AI-ready</span></td></tr>
+    <tr><td><strong>STT Fairview 1 (STT GDC)</strong></td><td>Fairview, Quezon City</td><td>124 MW IT load (4 buildings, 83,000 sqm)</td><td>Major capex undisclosed</td><td>Phase 1 Q2 2025; full build ongoing</td><td><span class="st-wip">Phase 1 launched Q2 2025</span></td></tr>
+    <tr><td><strong>SpaceDC MNL1</strong></td><td>Manila</td><td>72 MW; 100% geothermal + wind power</td><td>Significant — undisclosed</td><td>Announced Jul 2024</td><td><span class="st-plan">Under development</span></td></tr>
+    <tr><td><strong>SpaceDC Bamban</strong></td><td>Bamban, Tarlac (Central Luzon)</td><td>30 MW carrier-neutral; renewable-powered</td><td>Undisclosed</td><td>Groundbreak Oct 2024; target Q3 2026</td><td><span class="st-wip">Under construction</span></td></tr>
+    <tr><td><strong>Endec/Narra — New Clark City</strong></td><td>New Clark City, Tarlac</td><td>300 MW campus (3 × 100 MW phases); 47 ha</td><td>Major hyperscale</td><td>Phase 1 commenced Aug 2024; live late 2025</td><td><span class="st-wip">Phase 1 underway</span></td></tr>
+    <tr><td><strong>Equinix PH (ex-TIM)</strong></td><td>Makati + Cavite (3 facilities)</td><td>~20 MW carrier-neutral IBX</td><td>USD 180M acquisition</td><td>Acquisition Jun 2025 completed</td><td><span class="st-live">Operational post-acquisition</span></td></tr>
+    <tr><td><strong>Digital Edge NARRA1</strong></td><td>Biñan, Laguna</td><td>10 MW; energy efficiency certified (Stonepeak-backed)</td><td>Undisclosed</td><td>Operational</td><td><span class="st-live">Operational</span></td></tr>
+    <tr><td><strong>Globe + Ayala / STT GDC Philippines JV</strong></td><td>Makati, Fairview, Cavite</td><td>124 MW total (shared with STT Fairview above)</td><td>JV capex</td><td>Phased 2025–2027</td><td><span class="st-wip">Phased delivery</span></td></tr>
+    <tr><td><strong>DICT NGDC (National Govt DC)</strong></td><td>To be determined</td><td>Govt cloud; no capacity MW yet</td><td>USD 242.57M <span class="src">Grokipedia</span></td><td>Announced; DICT notes "not yet built"</td><td><span class="st-plan">Planned; funding approved</span></td></tr>
+    <tr><td><strong>Alibaba Cloud AZ2 Philippines</strong></td><td>Metro Manila area</td><td>2nd cloud availability zone</td><td>Undisclosed</td><td>Announced Jul 2025</td><td><span class="st-wip">Deploying 2025</span></td></tr>
+  </table>
+</div>
+
+<!-- ═══════ KEY PLAYERS ═══════ -->
+<div class="sec" id="s-players">
+  <div class="g2">
+    <div class="cd">
+      <div class="ct">Data Center Operators — Verified Capacity & Profile <span class="src">Mordor · Arizton · trade.gov 2025-2026</span></div>
+      <table>
+        <tr><th>Operator</th><th>Origin</th><th>Sites / Capacity</th><th>Differentiator</th></tr>
+        <tr><td><strong>ePLDT / VITRO</strong></td><td>PLDT subsidiary (local)</td><td>11 VITRO sites; ~100 MW (post Sta. Rosa); 9,000 racks</td><td>Largest local operator; AI-ready GPU infra; hyperscale at Sta. Rosa + 100 MW new campus (Dec'24)</td></tr>
+        <tr><td><strong>STT GDC Philippines</strong></td><td>ST Telemedia (Singapore); JV Globe/Ayala</td><td>5 facilities; 124 MW at Fairview (target); Makati + Fairview + Cavite</td><td>Largest campus project; Phase 1 Q2 2025; 20yr renewable energy deal (2025)</td></tr>
+        <tr><td><strong>Equinix</strong></td><td>US (entered PH Jun 2025)</td><td>3 ex-TIM carrier-neutral IBX in Makati + Cavite</td><td>Global IBX interconnection model; Fabric API; multinational SaaS peering; USD 180M acquisition</td></tr>
+        <tr><td><strong>SpaceDC</strong></td><td>Singapore</td><td>MNL1 (72 MW Manila); Bamban 30 MW (u/c)</td><td>100% renewable (geothermal + wind); Tier III; sustainability leader</td></tr>
+        <tr><td><strong>NTT Global DCS</strong></td><td>Japan</td><td>2 facilities; 42 MW combined</td><td>Global enterprise connectivity; NTT Docomo parent synergy</td></tr>
+        <tr><td><strong>Beeinfotech (BIT)</strong></td><td>Philippines (local)</td><td>15 MW</td><td>Local retail colo; SME and government focus</td></tr>
+        <tr><td><strong>Digital Edge (NARRA1)</strong></td><td>Singapore (Stonepeak PE)</td><td>10 MW Biñan, Laguna</td><td>Energy efficiency certs; Tier III; hyperscaler-adjacent location</td></tr>
+        <tr><td><strong>GTI Corporation</strong></td><td>Philippines (local)</td><td>Multiple sites; retail colo</td><td>Local enterprise + government colocation; long-established</td></tr>
+        <tr><td><strong>Alibaba Cloud</strong></td><td>China (cloud)</td><td>2 AZs (2nd AZ Jul 2025)</td><td>E-commerce; BPO; fintech cloud workloads</td></tr>
+        <tr><td><strong>AWS / Microsoft Azure / Google Cloud</strong></td><td>US (hyperscale cloud)</td><td>Expanded presence; no owned DC yet</td><td>Cloud-first mandates driving demand for local capacity</td></tr>
+      </table>
+    </div>
+    <div class="cd">
+      <div class="ct">Smart City Technology Vendors Active in Philippines</div>
+      <table>
+        <tr><th>Vendor</th><th>Category</th><th>Key Contracts / Presence</th></tr>
+        <tr><td><strong>Huawei</strong></td><td>Smart city platform, CCTV, network</td><td>Manila Command Center; Quezon City; Davao; major LGU partner</td></tr>
+        <tr><td><strong>Ericsson</strong></td><td>Network, smart city ICT</td><td>Manila smart city components; telecom infra</td></tr>
+        <tr><td><strong>Cisco</strong></td><td>Network, smart building, IoT</td><td>BGC/Taguig smart district; enterprise buildings</td></tr>
+        <tr><td><strong>Iveda / IvedaAI</strong></td><td>AI video analytics, CCTV</td><td>Cebu, Bacolod, Iloilo, Davao; 100 LGU target JV (2024)</td></tr>
+        <tr><td><strong>PLDT Enterprise</strong></td><td>Managed ICT, connectivity</td><td>Quezon City; Makati; enterprise LGU contracts</td></tr>
+        <tr><td><strong>Globe Business</strong></td><td>ICT, IoT, connectivity</td><td>BGC; Makati; enterprise IoT</td></tr>
+        <tr><td><strong>Samsung SDS</strong></td><td>Smart city platform</td><td>Korea-backed programs; DILG partnerships</td></tr>
+        <tr><td><strong>Liqtech / local integrators</strong></td><td>Systems integration</td><td>LGU e-permit and e-governance systems</td></tr>
+        <tr><td><strong>Ayala (Karmanedge)</strong></td><td>Edge DC, smart infra</td><td>BGC; JV with Globe+STT GDC</td></tr>
+        <tr><td><strong>AECOM / First Balfour</strong></td><td>DC construction / engineering</td><td>STT Fairview 1 construction contract (Nov 2023)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="cd">
+      <div class="ct">DC Operator Capacity Share — Installed MW (2025 est.) <span class="src">Mordor Intelligence</span></div>
+      <div class="lg">
+        <span><span class="ld" style="background:#1A5FAB"></span>ePLDT/VITRO ~18%</span>
+        <span><span class="ld" style="background:#0A7E5A"></span>STT GDC ~16%</span>
+        <span><span class="ld" style="background:#D97706"></span>SpaceDC MNL1 ~13%</span>
+        <span><span class="ld" style="background:#9333EA"></span>NTT ~8%</span>
+        <span><span class="ld" style="background:#DC2626"></span>Beeinfotech ~3%</span>
+        <span><span class="ld" style="background:#0E7490"></span>Others ~42%</span>
+      </div>
+      <div class="cw" style="height:200px"><canvas id="c_dcShare"></canvas></div>
+      <p class="note">ePLDT leads with 11 facilities. Top 5 operators control ~62% of installed racks. Equinix entry (Jun 2025) reshaping competitive dynamics in carrier-neutral segment.</p>
+    </div>
+    <div class="cd">
+      <div class="ct">Key DC Market Dynamics — CEO Brief</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;margin-top:4px">
+        <div style="border-left:3px solid var(--c1);padding-left:9px">
+          <strong>Cost advantage</strong><br>
+          <span style="color:var(--text2)">USD 6.5-7.5M/MW build cost vs Singapore USD 12M+. 40-50% cheaper than primary SEA hub. Driving hyperscaler pre-leasing.</span>
+        </div>
+        <div style="border-left:3px solid var(--c2);padding-left:9px">
+          <strong>Cloud-first mandate</strong><br>
+          <span style="color:var(--text2)">DICT Cloud-First Policy Circular Aug'24 mandates all govt agencies use certified colo/hyperscale DCs. NGDC USD 242M = anchor govt tenant.</span>
+        </div>
+        <div style="border-left:3px solid var(--c3);padding-left:9px">
+          <strong>Power risk</strong><br>
+          <span style="color:var(--text2)">Luzon grid: 14 yellow + 3 red alerts in 2024 dry season. Provincial DC operators outside NCR face feeder line redundancy gaps. Renewable PPAs critical (STT 20yr solar, SpaceDC geothermal).</span>
+        </div>
+        <div style="border-left:3px solid var(--c4);padding-left:9px">
+          <strong>AI workload pull</strong><br>
+          <span style="color:var(--text2)">ePLDT VITRO Sta. Rosa first AI/GPU-ready DC in PH (Jul 2024). PHP 12B expansion Mar'25. DICT-Kintsugi AI DC MOU Aug'25. AI demand reshaping from retail to wholesale colo.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ POLICY & FUNDING ═══════ -->
+<div class="sec" id="s-policy">
+  <div class="g2">
+    <div class="cd">
+      <div class="ct">National Digital Infrastructure Policy Timeline 2018–2026 <span class="src">DICT · DILG · World Bank · Rappler 2024–2026</span></div>
+      <table>
+        <tr><th>Year</th><th>Policy / Program</th><th>Value / Scale</th><th>Impact</th></tr>
+        <tr><td>2018</td><td>ASEAN Smart Cities Network (ASCN) — PH joins with Manila, Cebu, Davao</td><td>ASEAN + partner funding</td><td>6 priority smart city projects funded</td></tr>
+        <tr><td>2020</td><td>Administrative Order — Digital Cities 2025 program</td><td>DICT-led</td><td>80 cities smart by 2028 target set</td></tr>
+        <tr><td>2021</td><td>DILG DRIVEN Smart Cities Program launched</td><td>DILG nationwide</td><td>LGU smart city enablement grants</td></tr>
+        <tr><td>2022</td><td>RA 11659 — 100% foreign equity for digital infra</td><td>Policy</td><td>Equinix, SpaceDC, Digital Edge entry unlocked</td></tr>
+        <tr><td>2023</td><td>DICT budget PHP 8B (ICT program spend PHP 5.34B)</td><td>PHP 8B DICT</td><td>National broadband + Free Wi-Fi PHP 2.5B</td></tr>
+        <tr><td>2024 Jan</td><td>EO 72 — INFRACOM confirmed digital connectivity national priority</td><td>Presidential order</td><td>Digital infra elevated to Build Better More program</td></tr>
+        <tr><td>2024 Aug</td><td>DICT National Cloud-First Policy Circular</td><td>Regulatory mandate</td><td>All agencies mandated: certified colo/hyperscale DC only</td></tr>
+        <tr><td>2024 Oct</td><td>Philippine Digital Infrastructure Project (World Bank)</td><td>USD 288M <span class="src">World Bank</span></td><td>National fiber optic backbone; rural schools + health facilities</td></tr>
+        <tr><td>2024 Nov</td><td>Second Digital Transformation Dev. Policy Loan (World Bank)</td><td>World Bank loan</td><td>Broadband sector competition reform; 1931 Radio Control Law modernized</td></tr>
+        <tr><td>2025</td><td>DICT budget PHP 12.4B; National Broadband Program PHP 300M</td><td>PHP 12.4B</td><td>Free Wi-Fi for all; eGovPH app; Bayanihan SIM</td></tr>
+        <tr><td>2025 Aug</td><td>DICT-Kintsugi MOU for AI + cybersecurity data center</td><td>State DC MOU</td><td>First AI-integrated govt DC design</td></tr>
+        <tr><td>2026 Jan</td><td>National Digital Connectivity Plan (NDCP) — 1st ever infra masterplan</td><td>Strategic plan</td><td>Every Filipino: fast internet by 2028; ED Council approved Jan 26, 2026</td></tr>
+        <tr><td>2026 Proposed</td><td>DICT budget request PHP 18.9B (USD 325M)</td><td>PHP 18.9B <span class="src">Rappler Sep'25</span></td><td>NBP PHP 1.5B; PDIP; digital transformation centers; cybersecurity</td></tr>
+      </table>
+    </div>
+    <div class="cd">
+      <div class="ct">Flagship National Programs — Budget Breakdown (2026 Proposed) <span class="src">DICT · DBM · Rappler 2025</span></div>
+      <table>
+        <tr><th>Program</th><th>Budget 2026</th><th>Purpose</th></tr>
+        <tr><td>National Broadband Program (NBP)</td><td>PHP 1.5B</td><td>Fiber backbone rollout; rural connectivity; broadband cost reduction from 11.3% to 8.5% GNI</td></tr>
+        <tr><td>Philippine Digital Infrastructure Project (PDIP)</td><td>Part of USD 288M WB</td><td>National fiber backbone + last-mile; 20M+ Filipinos targeted</td></tr>
+        <tr><td>National Govt Data Center (NGDC)</td><td>USD 242.57M total</td><td>Centralized cloud for agencies; data sovereignty; cybersecurity</td></tr>
+        <tr><td>Free Wi-Fi for All</td><td>PHP 2.5B</td><td>Public places + SUCs; 50 broadband sites / 82 provinces</td></tr>
+        <tr><td>eGovPH App + PhilSys</td><td>PhilSys: USD 519M total</td><td>National ID + digital govt services platform</td></tr>
+        <tr><td>Digital Transformation Centers (DTC)</td><td>Part of DICT PHP 18.9B</td><td>Digital skills training; e-services in provinces</td></tr>
+        <tr><td>Cybersecurity Program</td><td>Part of DICT PHP 18.9B</td><td>Cyber threat monitoring; agency protection</td></tr>
+        <tr><td>ICT Digitalization (whole of govt)</td><td>PHP 32.5B (2024)</td><td>Across DepEd PHP 9.43B, DOJ PHP 5.55B, DICT PHP 5.34B, DILG PHP 2.6B, etc.</td></tr>
+      </table>
+      <hr>
+      <div class="ct" style="margin-top:10px">Structural Challenges — CEO Watch List</div>
+      <div style="font-size:12px;line-height:1.8">
+        <div style="margin-bottom:7px;padding-left:9px;border-left:2px solid var(--c5)"><strong>DICT absorption rate</strong>: Only 41% budget utilization as of Aug 2025 (projected to reach ~80% year-end). Historically: 48% (2021), 32% (2022), 60% (2023), 87% (2024). Improving but execution lag = delayed opportunity.</div>
+        <div style="margin-bottom:7px;padding-left:9px;border-left:2px solid var(--c3)"><strong>LGU fragmentation</strong>: 1,600+ LGUs with varying ICT capacity. Most outside top 20 cities have no dedicated ICT budget line. Smart city procurement is project-by-project, not programmatic.</div>
+        <div style="margin-bottom:7px;padding-left:9px;border-left:2px solid var(--c1)"><strong>Data interoperability</strong>: PAGASA, PHIVOLCS, NDRRMC operate independent platforms. 2021 MHEWS Roadmap + DICT-DOST Interoperability Framework (2022) outline fixes but LGU adoption is slow.</div>
+        <div style="padding-left:9px;border-left:2px solid var(--c2)"><strong>PAGASA underfunding</strong>: COA 2023 flagged 246 hydromet stations degraded; 96 inaccessible. PHP 360M flood forecasting system unmaintained since 2022. PHP 1.1B 2026 budget (+24%) helps but structural gap remains.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cd">
+    <div class="ct">DICT Budget Growth vs Absorption Rate <span class="src">DICT · DBM · Rappler 2021–2026</span></div>
+    <div class="lg">
+      <span><span class="ld" style="background:#1A5FAB"></span>DICT Budget PHP B</span>
+      <span><span class="ld" style="background:#0A7E5A"></span>Budget Utilization %</span>
+    </div>
+    <div class="cw" style="height:185px"><canvas id="c_dictAbsorption"></canvas></div>
+    <p class="note">Budget utilization trend: 48% (2021) → 32% (2022, post-admin transition) → 60% (2023) → 87% (2024, best year) → 41% as of Aug 2025 (projected ~80% full year). Budget nearly doubled in 2 years — execution capacity is the bottleneck, not funding.</p>
+  </div>
+</div>
+
+</div><!-- end wrap -->
+
+<script>
+function sw(id, el) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  el.classList.add('active');
+}
+
+const C = {c1:'#1A5FAB',c2:'#0A7E5A',c3:'#D97706',c4:'#9333EA',c5:'#DC2626',c6:'#0E7490'};
+
+function mk(id, type, data, opts={}) {
+  const el = document.getElementById(id); if (!el) return;
+  new Chart(el, { type, data, options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}}, ...opts
+  }});
+}
+
+// DICT Budget trend
+mk('c_dictBudget','bar',{
+  labels:['2021','2022','2023','2024','2025','2026P'],
+  datasets:[
+    {label:'DICT Budget PHP B',data:[5.8,6.2,8.0,10.5,12.4,18.9],backgroundColor:C.c1+'CC',borderRadius:4,yAxisID:'y'},
+    {label:'Whole-of-Govt ICT PHP B',data:[18,19,21,32.5,35,42],backgroundColor:C.c2+'88',borderRadius:4,yAxisID:'y'}
+  ]
+},{scales:{y:{ticks:{callback:v=>'₱'+v+'B'},grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}});
+
+// Smart City IoT market PHP
+mk('c_smartMkt','line',{
+  labels:['2022','2023','2024','2025','2026E','2027E','2028E','2029E'],
+  datasets:[{label:'Smart City IoT USD M',data:[75,102,138,187,230,305,415,572],borderColor:C.c4,backgroundColor:'rgba(147,51,234,0.07)',fill:true,tension:0.4,pointRadius:4,borderWidth:2.5}]
+},{scales:{y:{ticks:{callback:v=>'$'+v+'M'},grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}});
+
+// LGU sector priority horizontal bars
+const sectorData = [
+  {label:'Governance & e-Services',pct:75},{label:'Safety & Security',pct:68},{label:'Smart Transport',pct:57},
+  {label:'Digital Economy',pct:52},{label:'Smart Health',pct:48},{label:'Education Tech',pct:46},
+  {label:'Waste Management',pct:38},{label:'Energy & Utilities',pct:35},{label:'Environment/Climate',pct:28}
+];
+const secCont = document.getElementById('bar_sector');
+if(secCont) secCont.innerHTML = sectorData.map(d=>`
+  <div style="margin-bottom:7px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:2px"><span>${d.label}</span><span>${d.pct}%</span></div>
+    <div class="prog"><div class="prog-fill" style="width:${d.pct}%;background:${d.pct>60?'#1A5FAB':d.pct>45?'#0A7E5A':'#D97706'}"></div></div>
+  </div>`).join('');
+
+// LGU readiness donut
+mk('c_lguReady','doughnut',{
+  labels:['Projects operational 61%','Planning only 9%','Has policy (no project) 30%'],
+  datasets:[{data:[61,9,30],backgroundColor:[C.c2,C.c3,C.c1],borderWidth:3,borderColor:'#fff'}]
+},{cutout:'62%',plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},padding:8}}}});
+
+// Smart city sector chart (active vs planning)
+mk('c_sectors','bar',{
+  labels:['Governance\n& e-Services','Safety &\nSecurity','Transport','Digital\nEconomy','Smart\nHealth','Education','Waste\nMgmt','Energy','Environment'],
+  datasets:[
+    {label:'% LGUs active',data:[75,68,57,52,48,46,38,35,28],backgroundColor:C.c1+'CC',borderRadius:4},
+    {label:'% LGUs planning',data:[12,15,20,18,16,14,22,20,25],backgroundColor:C.c3+'88',borderRadius:4}
+  ]
+},{scales:{x:{stacked:false,ticks:{font:{size:10}}},y:{ticks:{callback:v=>v+'%'},grid:{color:'rgba(0,0,0,0.04)'}}}});
+
+// DC Market size + capacity
+mk('c_dcMarket','line',{
+  labels:['2021','2022','2023','2024','2025','2026E','2027E','2028E','2029E','2030E','2031E'],
+  datasets:[
+    {label:'Market Value USD M',data:[290,380,490,633,735,920,1100,1380,1700,1970,2480],borderColor:C.c1,tension:0.4,pointRadius:4,borderWidth:2.5,yAxisID:'y'},
+    {label:'Installed MW',data:[120,175,230,380,560,680,820,980,1120,1300,null],borderColor:C.c2,tension:0.4,pointRadius:4,borderWidth:2.5,borderDash:[5,3],yAxisID:'y2'}
+  ]
+},{scales:{y:{ticks:{callback:v=>'$'+v+'M'},grid:{color:'rgba(0,0,0,0.04)'}},y2:{position:'right',ticks:{callback:v=>v+'MW'},grid:{display:false}}}});
+
+// DC geo
+mk('c_dcGeo','doughnut',{
+  labels:['Metro Manila 65%','Clark / C. Luzon 18%','Cebu / Visayas 10%','Others 7%'],
+  datasets:[{data:[65,18,10,7],backgroundColor:[C.c1,C.c2,C.c3,C.c6],borderWidth:3,borderColor:'#fff'}]
+},{cutout:'60%',plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},padding:8}}}});
+
+// DC operator share
+mk('c_dcShare','doughnut',{
+  labels:['ePLDT/VITRO 18%','STT GDC 16%','SpaceDC MNL1 13%','NTT 8%','Beeinfotech 3%','Others 42%'],
+  datasets:[{data:[18,16,13,8,3,42],backgroundColor:[C.c1,C.c2,C.c3,C.c4,C.c5,C.c6],borderWidth:3,borderColor:'#fff'}]
+},{cutout:'58%',plugins:{legend:{display:true,position:'bottom',labels:{font:{size:10},padding:6}}}});
+
+// DICT absorption rate
+mk('c_dictAbsorption','bar',{
+  labels:['2021','2022','2023','2024','2025 (Aug)','2026P'],
+  datasets:[
+    {label:'DICT Budget PHP B',data:[5.8,6.2,8.0,10.5,12.4,18.9],backgroundColor:C.c1+'CC',borderRadius:4,yAxisID:'y'},
+    {label:'Utilization %',data:[48,32,60,87,41,null],type:'line',borderColor:C.c3,backgroundColor:'rgba(217,119,6,0.1)',tension:0.3,pointRadius:5,borderWidth:2.5,fill:false,yAxisID:'y2'}
+  ]
+},{scales:{y:{ticks:{callback:v=>'₱'+v+'B'},grid:{color:'rgba(0,0,0,0.04)'}},y2:{position:'right',min:0,max:100,ticks:{callback:v=>v+'%'},grid:{display:false}}}});
+</script>
+</body>
+</html>
